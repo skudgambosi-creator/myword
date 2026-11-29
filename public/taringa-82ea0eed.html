@@ -1314,15 +1314,6 @@ html.skin-recon .ex74 button,html.skin-recon .ex74 a.b,html.skin-recon .ex74 inp
 #reopen75 button.x{padding:8px 11px;color:var(--ink-soft)}
 #reopen75 span{font:400 11px/16px var(--mono);letter-spacing:.06em;color:var(--ink-soft);padding:0 10px}
 </style><style id="v77-css">
-#g77v{position:fixed;z-index:4;display:flex;gap:4px;padding:3px;border:1px solid var(--rule);border-radius:999px;background:var(--ground);transform:translateX(-50%)}
-#g77v[hidden]{display:none}
-#g77v button{font:500 10px/14px var(--mono);letter-spacing:.12em;text-transform:uppercase;border:0;border-radius:999px;background:none;color:var(--ink-soft);padding:7px 12px;cursor:pointer;white-space:nowrap}
-#g77v button[aria-pressed="true"]{color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
-#g77o{position:fixed;z-index:3;background:var(--ground);overflow:auto}
-#g77o[hidden]{display:none}
-#g77o svg{display:block}
-#g77o svg text{font-family:var(--mono);paint-order:stroke;stroke:var(--ground);stroke-width:3px;stroke-linejoin:round}
-#g77o .g77cap{font:400 10px/15px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);padding:12px 16px 0}
 .g77s .g-h small{font-weight:400;color:var(--ink-soft);margin-left:6px}
 .g77r{display:grid;grid-template-columns:1fr auto;gap:1px 10px;padding:7px 0;border-top:1px solid var(--rule)}
 .g77r b{font-weight:600;font-size:13px}.g77r em{font-style:normal;color:var(--ink-soft);font:400 10px var(--mono);letter-spacing:.08em;text-transform:uppercase}
@@ -1330,6 +1321,9 @@ html.skin-recon .ex74 button,html.skin-recon .ex74 a.b,html.skin-recon .ex74 inp
 .g77bar{display:flex;height:5px;border-radius:3px;overflow:hidden;gap:2px;margin:8px 0 4px}.g77bar i{display:block;height:5px;background:var(--ink);border-radius:2px}
 .g77st{display:inline-flex;align-items:center;gap:7px;font:500 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--rule);border-radius:999px;padding:4px 10px;margin:2px 0 6px}
 .g77st i{width:8px;height:8px;border-radius:50%;background:var(--ink)}.g77st i.h{background:none;box-shadow:inset 0 0 0 1.4px var(--ink)}.g77st i.t{opacity:.38}
+.g77d{margin:10px 0 2px;color:var(--ink)}.g77d svg{display:block;max-width:100%;height:auto;overflow:visible}
+.g77d text{font-family:var(--mono);fill:var(--ink-soft)}.g77d text.on{fill:var(--ink)}
+.g77same{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.g77same button{font:500 10px/14px var(--mono);letter-spacing:.06em;border:1px solid var(--rule);border-radius:999px;background:none;color:var(--ink);padding:5px 10px;cursor:pointer}
 .g77raw{font-size:11px;color:var(--ink-soft);margin-top:6px}
 </style>
 <style id="boot76">html.booting .landing>*{visibility:hidden}html.booting .landing::after{content:"opening your catalogue…";position:fixed;left:0;right:0;bottom:42%;text-align:center;font:400 11px/16px ui-monospace,Menlo,monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-soft,#888);visibility:visible}</style><script>
@@ -3120,7 +3114,7 @@ function drawScene(vx, vy, vr, k){
     if (big && fo !== co && rp * 2 < Math.min(w, 60)) return;
     const X = vx + x * vr, Y = big ? vy + y * vr - 9 : vy + y * vr, bx = [X - w / 2 - 3, Y - px * .7, X + w / 2 + 3, Y + px * .7];
     if (boxes.some(q => bx[0] < q[2] && bx[2] > q[0] && bx[1] < q[3] && bx[3] > q[1])) return;
-    boxes.push(bx); label(T, X, Y, big ? (co === '?' ? C['ink-soft'] : C.orange) : C.teal, px, 'center', wt, sp); });
+    boxes.push(bx); label(T, X, Y, big ? (co === '?' ? C['ink-soft'] : (fo && co === fo ? C.orange : C.dot)) : C['ink-soft'], px, 'center', wt, sp); });
   return;
   const s = Math.max(40, Math.min(vr * 1.2, Math.min(VR.w, VR.h) / 2 - 28)), x0 = vx - s, y0 = vy - s, w = s * 2;
   // scope grid in cyan, frame in amber
@@ -3174,7 +3168,7 @@ function drawPeople(noGrid){
       const t = (window.ringLab ? ringLab(g.k) : CLUSTERS[g.k].lab).toUpperCase(); ctx.font = font(9, on ? 700 : 400); spacing('1.4px'); const w = ctx.measureText(t).width; spacing();
       const ly = y - r - 12, bx = [x - w / 2 - 4, ly - 7, x + w / 2 + 4, ly + 7];
       if (!on && boxes.some(b => bx[0] < b[2] && bx[2] > b[0] && bx[1] < b[3] && bx[3] > b[1])) continue;
-      boxes.push(bx); label(t, x, ly, on ? C.orange : n >= 8 ? C.teal : C['ink-soft'], 9, 'center', on ? 700 : 400, '1.4px');
+      boxes.push(bx); label(t, x, ly, on ? C.orange : n >= 8 ? C.dot : C['ink-soft'], 9, 'center', on ? 700 : 400, '1.4px');
     }
   }
   E.ringBoxes = boxes;
@@ -4698,8 +4692,8 @@ readE();
     const vx = cx + pan[0], vy = cy + pan[1], vr = R * vz, c0 = Math.cos(trot), s0 = Math.sin(trot);
     PAR.forEach(P => { if (P.x == null) return; const x = vx + (P.x * c0 - P.y * s0) * vr, y = vy + (P.x * s0 + P.y * c0) * vr, r = P.r * vr;
       const on = !matches || P.kids.some(c => c.list.some(i => matches.has(i)));
-      ctx.strokeStyle = C.orange; ctx.globalAlpha = on ? .6 : .12; ctx.lineWidth = 1.2; ctx.setLineDash([2, 5]); ctx.beginPath(); ctx.arc(x, y, r, 0, TAU2); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
-      if (on && r > 30) __label((netName(P) + ' · ' + P.n + ' · ' + (P.span ? P.span + ' · ' : '') + P.kids.length + ' circles').toUpperCase(), x, y - r - 10, C.orange, 9, 'center', 700, '1.6px'); });
+      ctx.strokeStyle = matches && on ? C.orange : C.dot; ctx.globalAlpha = on ? (matches ? .6 : .3) : .1; ctx.lineWidth = 1.2; ctx.setLineDash([2, 5]); ctx.beginPath(); ctx.arc(x, y, r, 0, TAU2); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+      if (on && r > 30) __label((netName(P) + ' · ' + P.n + ' · ' + (P.span ? P.span + ' · ' : '') + P.kids.length + ' circles').toUpperCase(), x, y - r - 10, matches && on ? C.orange : C.dot, 9, 'center', 700, '1.6px'); });
   };
   const TAU2 = Math.PI * 2;
   layouts = {}; if (typeof lens !== 'undefined') setLens(lens, true);
@@ -5508,8 +5502,6 @@ readE();
 })();
 </script>
 
-<div id="g77v" hidden role="group" aria-label="Genre view"><button data-g77v="islands" aria-pressed="true">islands</button><button data-g77v="differ" aria-pressed="false">where sources differ</button><button data-g77v="time" aria-pressed="false">through time</button></div>
-<div id="g77o" hidden></div>
 <script>
 /* ===== v77 genre: islands and bridges, where sources differ, lanes through time ===== */
 (function(){
@@ -5520,7 +5512,7 @@ readE();
   const G = A.map(a => GX.a[a.id] || null);
   const sh = i => G[i] ? Object.entries(G[i].s).map(([k, v]) => [+k, v]) : [];
   window.G77T = A.map((a, i) => G[i] ? G[i].t : 0);
-  let VIEW = 'islands', FOC = null, LIT = null;
+  let FOC = null;
   const mono = () => getComputedStyle(document.documentElement).getPropertyValue('--mono') || 'monospace';
   const UP = f => f.toUpperCase();
 
@@ -5595,7 +5587,7 @@ readE();
         if (named && named.has(s) && sr > 14 && s.g !== '·'){ ctx.globalAlpha = a0; __label(s.g, sx, sy - sr - 6, C['ink-soft'], 9, 'center', 500, '.6px'); } });
       const small = VR.w < 640; if (small && FOC !== n.k && n.list.length < 40 && vz < 1.5) return;
       ctx.globalAlpha = a0 * (on ? 1 : .4);
-      __label(UP(n.f) + '  ' + n.list.length, x, y + r + (small ? 10 : 13), FOC === n.k ? C.dot : C['ink-soft'], small ? 8.5 : 10, 'center', 600, small ? '1px' : '1.6px');
+      __label(UP(n.f) + '  ' + n.list.length, x, y + r + (small ? 10 : 13), FOC === n.k ? C.orange : n.k === NF ? C['ink-soft'] : C.dot, small ? 8.5 : 10, 'center', 700, small ? '1px' : '1.6px');
     });
     ctx.restore(); ctx.globalAlpha = 1;
   };
@@ -5603,47 +5595,42 @@ readE();
   /* ---------- tapping an island focuses it ---------- */
   const ta = tapAt;
   tapAt = function(ev){
-    if (lens === 'genre' && MODE === 'explore' && VIEW === 'islands' && ISL){
+    if (lens === 'genre' && MODE === 'explore' && ISL){
       const x = ev.clientX, y = ev.clientY;
       let near = false; for (let i = 0; i < N; i++){ const p = pos[i]; if (p && Math.hypot(p[0] - x, p[1] - y) < 7){ near = true; break; } }
       if (!near){
         const vx = cx + pan[0], vy = cy + pan[1], vr = R * vz;
         const hit = ISL.nodes.filter(n => n.list.length).find(n => { const [sx, sy] = scr(vx, vy, vr, n.x, n.y); return Math.hypot(sx - x, sy - y) <= n.r * vr + 8; });
-        if (hit){ focusFam(FOC === hit.k ? null : hit.k); return; }
+        if (hit){ focusFam(hit.k); return; }
         if (FOC != null){ focusFam(null); return; }
       }
     }
     return ta.apply(this, arguments);
   };
+  function applyFocus(k){
+    FOC = k;
+    if (k == null){ matches = null; zoomHome(); return; }
+    const set = new Set(ISL.nodes[k].list); ISL.cross.forEach(c => { if (c[1] === k || c[2] === k) set.add(c[0]); }); matches = set;
+    const n = ISL.nodes[k], z = Math.max(1, Math.min(2.6, .8 * Math.min(VR.w, VR.h) / 2 / (n.r * R * 1.6)));
+    v2Goal = {vz: z, pan: [-n.x * R * z, -n.y * R * z]};
+  }
+  const rowFor = k => k == null ? null : [...document.querySelectorAll('.xg')].find(b => b.dataset.xg === 'genre:' + F[k]);
+  /* one door in: the island, the panel row and Escape all go through here, so map and panel stay in step */
   function focusFam(k){
-    FOC = k; LIT = k;
-    if (k == null){ matches = null; }
-    else { const set = new Set(ISL.nodes[k].list); ISL.cross.forEach(c => { if (c[1] === k || c[2] === k) set.add(c[0]); }); matches = set; }
-    const row = [...document.querySelectorAll('.xg')].find(b => k != null && b.dataset.xg === 'genre:' + F[k]); if (row && row.getAttribute('aria-expanded') !== 'true') row.click();
+    const off = k == null || k === FOC, row = rowFor(off ? FOC : k);
+    if (row) row.click(); else applyFocus(off ? null : k);
   }
-  const sl0 = setLens; setLens = function(){ if (FOC != null){ FOC = null; matches = null; } const r = sl0.apply(this, arguments); syncUI(); return r; };
-
-  /* ---------- the switcher and the two other views ---------- */
-  const bar = $('#g77v'), ov = $('#g77o');
-  function syncUI(){
-    const on = lens === 'genre' && MODE === 'explore' && !document.body.classList.contains('setfull');
-    bar.hidden = !on; if (!on){ ov.hidden = true; return; }
-    bar.style.left = (VR.x + VR.w / 2) + 'px'; bar.style.top = (VR.y + 10) + 'px';
-    const vc0 = $('#vchip'); if (vc0 && vc0.getClientRects().length){ const a = vc0.getBoundingClientRect(), b = bar.getBoundingClientRect(); if (b.left < a.right + 6 && b.right > a.left - 6 && b.top < a.bottom) bar.style.top = (a.bottom + 6) + 'px'; }
-    bar.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.g77v === VIEW)));
-    if (VIEW === 'islands'){ ov.hidden = true; return; }
-    const vc = $('#vchip'), top = Math.max(bar.getBoundingClientRect().bottom, vc && vc.getClientRects().length ? vc.getBoundingClientRect().bottom : 0) + 8, bot = VR.y + VR.h;
-    Object.assign(ov.style, {left: VR.x + 'px', top: top + 'px', width: VR.w + 'px', height: Math.max(200, bot - top) + 'px'}); ov.hidden = false;
-  }
-  bar.addEventListener('click', e => { const b = e.target.closest('[data-g77v]'); if (!b) return; VIEW = b.dataset.g77v; syncUI(); if (VIEW === 'differ') drawMatrix(); if (VIEW === 'time') drawLanes(); });
-  let lastVR = '';
-  const fr0 = frame; frame = function(now){ const r = fr0(now); const k = [VR.x, VR.y, VR.w, VR.h, lens, MODE].join(); if (k !== lastVR){ lastVR = k; syncUI(); if (!ov.hidden){ VIEW === 'differ' ? drawMatrix() : drawLanes(); } } return r; };
-  const pick = i => { select(i); };
-  const dot = (g, x, y, r, i) => { const t = G77T[i], c = g.append('circle').attr('cx', x).attr('cy', y).attr('r', r).style('cursor', 'pointer').on('click', () => pick(i));
-    if (i === sel) c.attr('fill', C.orange).attr('r', r + 1.5);
-    else if (t === 2) c.attr('fill', 'transparent').attr('stroke', C.dot).attr('stroke-width', 1);
-    else c.attr('fill', C.dot).attr('opacity', t === 3 ? .38 : .9);
-    c.append('title').text(A[i].n); return c; };
+  document.addEventListener('click', ev => {
+    const b = ev.target.closest('[data-xg]'); if (!b || lens !== 'genre' || !ISL) return;
+    const k = F.indexOf(b.dataset.xg.slice(b.dataset.xg.indexOf(':') + 1)); if (k < 0){ FOC = null; return; }
+    applyFocus(FOC === k ? null : k);
+  });
+  document.addEventListener('keydown', ev => {
+    if (ev.key !== 'Escape' || lens !== 'genre' || !ISL) return;
+    if (sel == null && FOC != null) return focusFam(null);
+    setTimeout(() => { if (sel == null){ if (FOC != null) applyFocus(FOC); else zoomHome(); } }, 0);
+  });
+  const sl0 = setLens; setLens = function(){ FOC = null; return sl0.apply(this, arguments); };
 
   /* families ordered so the pairs that share most artists sit side by side */
   let ORD = null;
@@ -5652,49 +5639,27 @@ readE();
     for (let s0 = 0; s0 < NF; s0++){ const o = [s0], left = new Set([...Array(NF).keys()].filter(x => x !== s0)); while (left.size){ const c = o[o.length - 1]; let nb = null, nw = -1; left.forEach(x => { if (w(c, x) > nw){ nw = w(c, x); nb = x; } }); o.push(nb); left.delete(nb); }
       const sc = o.slice(1).reduce((t, x, n) => t + w(o[n], x), 0); if (!best || sc > best[0]) best = [sc, o]; }
     return ORD = best[1]; }
-  function drawMatrix(){
-    ov.innerHTML = '<div class="g77cap">diagonal: one family · above: sources agree it spans both · below: sources disagree, one says the row, another the column. tap a dot for the artist.</div>';
-    const w = ov.clientWidth, h = ov.clientHeight - 40, lab = Math.min(150, w * .22), n = NF, cs = Math.max(18, Math.min((w - lab - 20) / n, (h - lab - 10) / n));
-    const svg = d3.select(ov).append('svg').attr('width', lab + n * cs + 20).attr('height', lab + n * cs + 20), g = svg.append('g');
-    const O = order(), P = new Map(O.map((f, n) => [f, n])), cell = {}, put = (r, c, i) => { (cell[r + '|' + c] ||= []).push(i); };
-    A.forEach((a, i) => { const x = G[i]; if (!x) return; const s = sh(i).sort((p, q) => q[1] - p[1]);
-      if (x.t === 2){ const tops = Object.values(x.p).map(v => v[0][0]); const u = [...new Set(tops)]; if (u.length > 1){ const a1 = P.get(u[0]), b1 = P.get(u[1]); put(Math.max(a1, b1), Math.min(a1, b1), i); return; } }
-      const a1 = P.get(s[0][0]); if (s.length < 2 || s[1][1] < .2) put(a1, a1, i); else { const b1 = P.get(s[1][0]); put(Math.min(a1, b1), Math.max(a1, b1), i); } });
-    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++){
-      const x = lab + c * cs, y = lab + r * cs;
-      g.append('rect').attr('x', x + 1).attr('y', y + 1).attr('width', cs - 2).attr('height', cs - 2).attr('rx', 3).attr('fill', r === c ? C.panel || '#141416' : 'transparent').attr('stroke', C.rule || '#2a2a2d').attr('stroke-dasharray', r > c ? '2 3' : null);
-      const l = cell[r + '|' + c] || []; if (!l.length) continue;
-      const per = Math.max(3, Math.ceil(Math.sqrt(l.length))), d = (cs - 6) / per;
-      l.slice(0, per * per).forEach((i, m) => dot(g, x + 3 + (m % per + .5) * d, y + 3 + (Math.floor(m / per) + .5) * d, Math.max(1.1, Math.min(d * .34, 4)), i));
-      if (cs > 30) g.append('text').attr('x', x + cs - 4).attr('y', y + cs - 4).attr('text-anchor', 'end').attr('font-size', 8).attr('fill', C['ink-soft']).text(l.length);
-    }
-    O.forEach((fi, k) => { const f = F[fi];
-      g.append('text').attr('x', lab - 8).attr('y', lab + k * cs + cs / 2 + 3).attr('text-anchor', 'end').attr('font-size', 9).attr('letter-spacing', '.08em').attr('fill', C['ink-soft']).text(UP(f));
-      g.append('text').attr('transform', `translate(${lab + k * cs + cs / 2 + 3},${lab - 8}) rotate(-60)`).attr('font-size', 9).attr('letter-spacing', '.08em').attr('fill', C['ink-soft']).text(UP(f));
-    });
-  }
-
-  function drawLanes(){
-    if (LIT == null){ const s = sel != null ? sh(sel).sort((p, q) => q[1] - p[1])[0] : null; LIT = s ? s[0] : F.indexOf('rock'); }
-    ov.innerHTML = `<div class="g77cap">each family runs as a lane, oldest left. an artist appears in every lane it belongs to; a thread joins its beads. lit: ${esc(F[LIT])}. tap a lane name to light another.</div>`;
-    const w = ov.clientWidth, h = Math.max(420, ov.clientHeight - 44), lab = Math.min(175, w * .3), x0 = 12, x1 = w - lab - 10, y0 = 26, bh = (h - y0 - 12) / NF;
-    const svg = d3.select(ov).append('svg').attr('width', w).attr('height', h), g = svg.append('g');
-    const xs = d3.scaleLinear().domain([1925, 2026]).range([x0, x1]).clamp(true);
-    [1930, 1950, 1970, 1990, 2010].forEach(yr => { g.append('line').attr('x1', xs(yr)).attr('x2', xs(yr)).attr('y1', y0 - 4).attr('y2', h - 10).attr('stroke', C.rule || '#222'); g.append('text').attr('x', xs(yr)).attr('y', y0 - 10).attr('text-anchor', 'middle').attr('font-size', 9).attr('fill', C['ink-soft']).text(yr + 's'); });
-    const O = order(), P = new Map(O.map((f, n) => [f, n]));
-    O.forEach((fk, row) => { const f = F[fk], k = fk, y = y0 + row * bh; g.append('line').attr('x1', x0).attr('x2', x1).attr('y1', y + bh).attr('y2', y + bh).attr('stroke', C.rule || '#222').attr('opacity', .6);
-      g.append('text').attr('x', x1 + 10).attr('y', y + bh / 2 + 3).attr('font-size', 9.5).attr('letter-spacing', '.1em').attr('fill', k === LIT ? C.dot : C['ink-soft']).style('cursor', 'pointer').text(UP(f)).on('click', () => { LIT = k; drawLanes(); }); });
-    const beads = [];
-    A.forEach((a, i) => { const yr = era(a); if (!yr || !G[i]) return; sh(i).forEach(([k, v]) => { if (v < .15) return; const row = P.get(k); beads.push({i, k, tx: xs(yr), ty: y0 + row * bh + bh / 2, lo: y0 + row * bh + 3, hi: y0 + (row + 1) * bh - 3, r: Math.max(1.1, Math.min(bh * .16, 1 + Math.sqrt(v) * 2.4)), x: xs(yr), y: y0 + P.get(k) * bh + bh / 2 + ((i * 7919 + k * 31) % 100 / 100 - .5) * bh * .6}); }); });
-    const sim = d3.forceSimulation(beads).force('x', d3.forceX(d => d.tx).strength(.9)).force('y', d3.forceY(d => d.ty).strength(.05)).force('c', d3.forceCollide(d => d.r + .3)).stop();
-    for (let t = 0; t < 140; t++){ sim.tick(); beads.forEach(b => { b.y = Math.max(b.lo, Math.min(b.hi, b.y)); }); }
-    const by = d3.group(beads, b => b.i);
-    by.forEach((bs, i) => { if (bs.length < 2) return; const lit = bs.some(b => b.k === LIT) || i === sel; const s = bs.slice().sort((p, q) => p.y - q.y);
-      g.append('path').attr('d', d3.line()(s.map(b => [b.x, b.y]))).attr('fill', 'none').attr('stroke', i === sel ? C.orange : C.dot).attr('stroke-width', i === sel ? 1.4 : .6).attr('opacity', i === sel ? 1 : lit ? .35 : .05); });
-    beads.forEach(b => dot(g, b.x, b.y, b.r, b.i).attr('opacity', b.k === LIT || b.i === sel ? null : .45));
-  }
-
   /* ---------- the artist panel: who calls it what ---------- */
+  function diffChart(i, x){
+    const srcs = Object.keys(x.p), pooled = sh(i).sort((p, q) => q[1] - p[1]), cols = [];
+    pooled.forEach(([f]) => cols.push(f)); srcs.forEach(k => x.p[k].forEach(([f]) => { if (!cols.includes(f)) cols.push(f); }));
+    const C6 = cols.slice(0, 6), lw = 120, cw = 36, rh = 24, top = 54, W = lw + C6.length * cw + 6, H = top + srcs.length * rh + 4;
+    const short = f => f.split(/ & | /)[0];
+    let g = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="How each source places this artist">`;
+    C6.forEach((f, c) => { const x0 = lw + c * cw + cw / 2; if (c === 0) g += `<rect x="${lw + 2}" y="${top - 12}" width="${cw - 4}" height="${srcs.length * rh + 10}" rx="6" fill="currentColor" opacity=".06"/>`;
+      g += `<text class="${c === 0 ? 'on' : ''}" font-size="9" transform="translate(${x0 - 2},${top - 16}) rotate(-40)">${esc(short(F[f]))}</text>`; });
+    srcs.forEach((k, r) => { const y = top + r * rh + rh / 2 - 6, d = Object.fromEntries(x.p[k]), tk = x.p[k][0][0];
+      g += `<text font-size="9.5" x="0" y="${y + 3}">${esc(SRC[k].split(' ')[0])}</text>`;
+      g += `<line x1="${lw}" x2="${W - 4}" y1="${y}" y2="${y}" stroke="currentColor" opacity=".12"/>`;
+      C6.forEach((f, c) => { const v = d[f]; if (!v) return; const rr = 2.2 + 7 * Math.sqrt(v), cx2 = lw + c * cw + cw / 2;
+        g += f === tk ? `<circle cx="${cx2}" cy="${y}" r="${rr}" fill="currentColor"/>` : `<circle cx="${cx2}" cy="${y}" r="${rr}" fill="none" stroke="currentColor" stroke-width="1.2"/>`; }); });
+    g += '</svg>';
+    let same = '';
+    if (x.t === 2){ const key = [...new Set(Object.values(x.p).map(v => v[0][0]))].sort().join();
+      const others = []; A.forEach((a, j) => { if (j !== i && G[j] && G[j].t === 2 && [...new Set(Object.values(G[j].p).map(v => v[0][0]))].sort().join() === key) others.push(j); });
+      if (others.length) same = `<div class="g77raw">sources split the same way on ${others.length} other artist${others.length > 1 ? 's' : ''}</div><div class="g77same">${others.sort((p, q) => (A[q].w || 0) - (A[p].w || 0)).slice(0, 8).map(j => `<button data-i="${j}">${esc(A[j].n)}</button>`).join('')}</div>`; }
+    return `<div class="g77d">${g}</div><div class="g77raw">filled: what that source calls them first · ring: what else it says · size: how strongly</div>${same}`;
+  }
   const STW = ['most sources agree', 'crossover', 'sources differ', 'little to go on'];
   const STC = ['', '', 'h', 't'];
   const rg = renderGuide;
@@ -5710,13 +5675,13 @@ readE();
         <span class="g77st"><i class="${STC[x.t]}"></i>${STW[x.t]}${x.t === 1 ? ' · ' + s.slice(0, 2).map(p => F[p[0]]).join(' and ') : ''}</span>
         <div class="g77bar">${s.map(([f, w]) => `<i style="flex:${w}" title="${esc(F[f])}"></i>`).join('')}</div>
         <div class="g77raw">${s.map(([f, w]) => `${esc(F[f])} ${Math.round(w * 100)}%`).join(' · ')}</div>
-        ${rows}${you ? `<div class="g77r"><b>you</b><em>your answer</em><span>${esc(you)} · sits beside the others, never over them</span></div>` : ''}
+        ${diffChart(i, x)}${rows}${you ? `<div class="g77r"><b>you</b><em>your answer</em><span>${esc(you)} · sits beside the others, never over them</span></div>` : ''}
         ${A[i].g && A[i].g.length ? `<div class="g77raw">their words: ${A[i].g.map(esc).join(' · ')}</div>` : ''}</div>`;
       if (sec) sec.outerHTML = html; else (g.querySelector('.g-sec') || g.lastElementChild).insertAdjacentHTML('afterend', html);
     } catch (e) {}
     return r;
   };
-  window.__g77 = {ISL: () => ISL, focusFam, view: v => { VIEW = v; syncUI(); if (v === 'differ') drawMatrix(); if (v === 'time') drawLanes(); }};
+  window.__g77 = {ISL: () => ISL, focusFam};
 })();
 </script>
 <script>requestAnimationFrame(function(){document.documentElement.classList.remove("booting")})</script>
