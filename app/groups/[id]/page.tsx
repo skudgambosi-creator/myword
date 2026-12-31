@@ -130,15 +130,15 @@ export default function GroupPage({ params }: { params: { id: string } }) {
       ) : (
         <section className="hero">
           <div className="dial">
-            <Dial phase={current ? dialPhase(current, now) : 0} index={index} keptWeeks={kept}
+            <Dial letter={week!.letter} phase={current ? dialPhase(current, now) : 0} index={index} keptWeeks={kept}
               members={count.members} filed={count.filed}
               label={current
                 ? `Week dial: ${current.letter ? `letter ${current.letter}` : 'the epilogue'}, ${count.filed} of ${count.members} members filed`
                 : `Week dial, waiting for ${waiting!.letter}`} />
           </div>
           <div>
-            <p className="ttl">{group.name.toUpperCase()}</p>
-            <h1 className={week!.letter ? 'k' : 'k word'}>{week!.letter || 'EPILOGUE'}</h1>
+            <h1 className="ttl">{group.name.toUpperCase()}</h1>
+            {!week!.letter && <p className="k word">EPILOGUE</p>}
             <p className="tm">{current ? closeLine(current, now) : openLine(waiting!, now)}</p>
             <div className="btns">
               {current && <Link className={filed ? 'gbtn out' : 'gbtn blue'} href={writeHref}>{filed ? 'EDIT' : 'WRITE'}</Link>}

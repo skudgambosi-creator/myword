@@ -14,9 +14,9 @@ function Line({ from, to, deg, ...rest }: { from: number; to: number; deg: numbe
 
 // The needle sweeps Thursday to Wednesday. The outer scale turns so this
 // week's letter always sits under it. Inner dots: one per member, filled
-// as each files. No names, no order.
-export default function Dial({ phase, index, keptWeeks, members, filed, label }: {
-  phase: number; index: number; keptWeeks: Set<number>; members: number; filed: number; label: string
+// as each files. No names, no order. The week's letter sits on the planet.
+export default function Dial({ letter, phase, index, keptWeeks, members, filed, label }: {
+  letter: string | null; phase: number; index: number; keptWeeks: Set<number>; members: number; filed: number; label: string
 }) {
   const needle = phase * 360
   const step = 360 / 26
@@ -57,11 +57,15 @@ export default function Dial({ phase, index, keptWeeks, members, filed, label }:
           ? <circle key={i} cx={p.x} cy={p.y} r={dot} fill={ink} />
           : <circle key={i} cx={p.x} cy={p.y} r={dot * 0.81} fill="none" stroke={ink} strokeWidth="0.9" opacity="0.6" />
       })}
-      <circle cx="200" cy="200" r="34" fill="var(--reo)" />
+      <circle cx="200" cy="200" r="60" fill="var(--reo)" />
+      {letter && (
+        <text x="200" y="200" dy="0.31em" textAnchor="middle" fill="#171614"
+          style={{ fontSize: 100, fontWeight: 900, letterSpacing: 0 }}>{letter}</text>
+      )}
       {/* Broken across the letter ring so it points at the letter without covering it */}
-      <Line from={38} to={index % 1 ? 188 : 153} deg={needle} stroke="var(--red)" strokeWidth="1.6" />
+      <Line from={64} to={index % 1 ? 188 : 153} deg={needle} stroke="var(--red)" strokeWidth="1.6" />
       <Line from={173} to={188} deg={needle} stroke="var(--red)" strokeWidth="1.6" />
-      <Line from={38} to={120} deg={needle + 180} stroke="var(--red)" strokeWidth="1" opacity="0.5" />
+      <Line from={64} to={120} deg={needle + 180} stroke="var(--red)" strokeWidth="1" opacity="0.5" />
     </svg>
   )
 }
