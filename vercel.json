@@ -2,7 +2,7 @@
   "crons": [
     {
       "path": "/api/reveal",
-      "schedule": "59 22 * * 3"
+      "schedule": "5 0 * * 4"
     },
     {
       "path": "/api/reminders",

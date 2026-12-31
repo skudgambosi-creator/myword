@@ -20,8 +20,9 @@ Deployed at: https://myword-psi.vercel.app / https://www.my-word.co.uk
 - `NEXT_PUBLIC_APP_URL` — https://myword-psi.vercel.app
 - `RESEND_TEST_EMAIL` — Set to evoelemoyne@gmail.com during testing, REMOVE for production
 
-## The Alphabet Project group ID
-`00000000-0000-0000-0000-000000000001`
+## The Alphabet Project group IDs
+- Season 1: `00000000-0000-0000-0000-000000000001`
+- Season 2: `00000000-0000-0000-0000-000000000002`
 
 ## How to make changes
 1. Open this folder in VS Code (C:\Users\skudg\Downloads\myword)
@@ -56,7 +57,7 @@ Invoke-WebRequest -Uri "https://myword-psi.vercel.app/api/broadcast" -Method POS
 ```
 
 ## Cron jobs (automatic, no action needed)
-- `/api/reveal` — runs every Wednesday at 00:05 UTC. Reveals the week, writes scores, emails everyone.
+- `/api/reveal` — runs every Thursday at 00:05 UTC, just after the Wednesday 23:59 London close in both GMT and BST. Reveals the week, writes scores, emails everyone.
 - `/api/reminders` — runs daily at 08:00 UTC. Sends reminders on Thursday, Sunday, Tuesday only.
 Check status: Vercel → Settings → Crons
 

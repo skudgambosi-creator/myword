@@ -26,12 +26,16 @@ export async function POST(req: NextRequest) {
 
   const reminderType = dayOfWeek === 4 ? 'first' : dayOfWeek === 0 ? 'second' : 'last'
 
-  // Find all currently open weeks
+  // Find all currently open weeks in their last seven days. The copy below
+  // counts down to "this Wednesday", so a longer week (Season 2's first)
+  // gets no reminders until its final run-in.
+  const inSevenDays = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000)
   const { data: openWeeks } = await supabase
     .from('weeks')
     .select('*, groups(*)')
     .lte('opens_at', now.toISOString())
     .gt('closes_at', now.toISOString())
+    .lt('closes_at', inSevenDays.toISOString())
     .is('revealed_at', null)
 
   if (!openWeeks?.length) return NextResponse.json({ message: 'No open weeks' })
