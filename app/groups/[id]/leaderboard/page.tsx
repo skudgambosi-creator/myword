@@ -24,9 +24,9 @@ export default function LeaderboardPage({ params }: { params: { id: string } }) 
         .eq('group_id', params.id).eq('user_id', session.user.id).single()
       if (!membership) { router.push('/dashboard'); return }
 
-      const { data: members } = await supabase
-        .from('group_members').select('user_id, users(*)')
-        .eq('group_id', params.id)
+      // Numbers only, from the server: `users` rows also hold email addresses
+      const res = await fetch(`/api/groups/${params.id}/members`)
+      const members: { user_id: string; member_number: number | null }[] = res.ok ? await res.json() : []
       // scores gets a row per member per week regardless of hit or miss, so
       // it outgrows Supabase's per-request row cap long before the other
       // tables here do (see lib/supabase/fetchAll.ts) — page through it
@@ -46,7 +46,6 @@ export default function LeaderboardPage({ params }: { params: { id: string } }) 
       const sortedWeeks = [...revealedWeeks].sort((a: any, b: any) => b.week_num - a.week_num)
 
       const leaderboard = (members || []).map((m: any) => {
-        const user = m.users
         const userScores = scores.filter((s: any) => s.user_id === m.user_id)
         const total = userScores.reduce((sum: number, s: any) => sum + s.score, 0)
         let streak = 0
@@ -55,7 +54,7 @@ export default function LeaderboardPage({ params }: { params: { id: string } }) 
           if (s && s.score === 1 && !s.is_late) streak++
           else break
         }
-        return { name: `Member #${user?.member_number}`, total, streak, userId: m.user_id }
+        return { name: `Member #${m.member_number ?? '?'}`, total, streak, userId: m.user_id }
       }).sort((a: any, b: any) => b.total - a.total || b.streak - a.streak)
 
       setEntries(leaderboard)
