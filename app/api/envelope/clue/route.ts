@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { createClient, createServiceClient } from '@/lib/supabase/server'
 
 export async function POST(req: NextRequest) {
   const supabase = createClient()
@@ -7,8 +7,9 @@ export async function POST(req: NextRequest) {
   if (!user) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
 
   const { mutual_id, clue } = await req.json()
+  const service = createServiceClient()
 
-  const { data: mutual } = await supabase
+  const { data: mutual } = await service
     .from('envelope_mutuals')
     .select('*')
     .eq('id', mutual_id)
@@ -20,7 +21,7 @@ export async function POST(req: NextRequest) {
   }
 
   const field = mutual.user_a_id === user.id ? 'clue_a' : 'clue_b'
-  await supabase.from('envelope_mutuals').update({ [field]: clue }).eq('id', mutual_id)
+  await service.from('envelope_mutuals').update({ [field]: clue }).eq('id', mutual_id)
 
   return NextResponse.json({ ok: true })
 }

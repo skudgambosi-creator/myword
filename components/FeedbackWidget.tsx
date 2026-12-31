@@ -1,7 +1,7 @@
 'use client'
 import { useState } from 'react'
 
-export default function FeedbackWidget() {
+export default function FeedbackWidget({ className }: { className?: string } = {}) {
   const [feedbackOpen, setFeedbackOpen] = useState(false)
   const [feedbackMessage, setFeedbackMessage] = useState('')
   const [feedbackLoading, setFeedbackLoading] = useState(false)
@@ -29,8 +29,8 @@ export default function FeedbackWidget() {
       <button
         type="button"
         onClick={() => setFeedbackOpen(true)}
-        className="pill-hover pill-hover-accent"
-        style={{
+        className={className || 'pill-hover pill-hover-accent'}
+        style={className ? undefined : {
           fontSize: 11, letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 700,
           background: 'none', border: 'none', fontFamily: 'inherit', whiteSpace: 'nowrap',
         }}
@@ -50,8 +50,9 @@ export default function FeedbackWidget() {
         >
           <div
             style={{
-              background: '#fff',
-              border: '1px solid #000',
+              background: 'var(--ground, #fff)',
+              color: 'var(--ink, #000)',
+              border: '1px solid var(--ink, #000)',
               padding: '32px 28px',
               width: '100%',
               maxWidth: 480,
@@ -59,7 +60,7 @@ export default function FeedbackWidget() {
             }}
             onClick={e => e.stopPropagation()}
           >
-            <p style={{ fontSize: 13, lineHeight: 1.8, color: '#333', marginBottom: 20 }}>
+            <p style={{ fontSize: 13, lineHeight: 1.8, color: 'var(--ink, #333)', marginBottom: 20 }}>
               If anything looks cooked, or if you&apos;d like something added, give us a buzz!
             </p>
             <textarea
@@ -69,7 +70,9 @@ export default function FeedbackWidget() {
               rows={5}
               style={{
                 width: '100%',
-                border: '1px solid #000',
+                border: '1px solid var(--ink, #000)',
+                background: 'transparent',
+                color: 'inherit',
                 padding: '10px 12px',
                 fontSize: 13,
                 fontFamily: 'inherit',
@@ -95,7 +98,7 @@ export default function FeedbackWidget() {
                 disabled={feedbackLoading}
                 style={{
                   fontSize: 10, letterSpacing: '0.12em', textTransform: 'uppercase',
-                  background: '#000', color: '#fff', border: '1px solid #000',
+                  background: 'var(--ink, #000)', color: 'var(--ground, #fff)', border: '1px solid var(--ink, #000)',
                   padding: '8px 20px', borderRadius: 20, cursor: 'pointer',
                   fontFamily: 'inherit',
                 }}

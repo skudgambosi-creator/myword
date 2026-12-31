@@ -23,21 +23,9 @@ const AudioNode = Node.create({
     return [{ tag: 'audio' }]
   },
   renderHTML({ HTMLAttributes }) {
-    return ['audio', mergeAttributes({ controls: 'controls', style: 'width:100%;margin:8px 0' }, HTMLAttributes)]
+    return ['audio', mergeAttributes({ controls: 'controls', preload: 'none', style: 'width:100%;margin:8px 0' }, HTMLAttributes)]
   },
 })
-
-const ToolbarButton = ({ onClick, isActive, children, title }: any) => (
-  <button
-    type="button"
-    onClick={onClick}
-    title={title}
-    className={isActive ? 'is-active' : ''}
-    style={{ fontFamily: 'Courier New', fontSize: 12, fontWeight: 'bold' }}
-  >
-    {children}
-  </button>
-)
 
 export default function Editor({
   content,
@@ -52,6 +40,7 @@ export default function Editor({
   const fileInputRef = useRef<HTMLInputElement>(null)
   const audioInputRef = useRef<HTMLInputElement>(null)
   const [uploadError, setUploadError] = useState('')
+  const [uploading, setUploading] = useState<'' | 'image' | 'sound'>('')
 
   const editor = useEditor({
     extensions: [
@@ -68,7 +57,7 @@ export default function Editor({
     content,
     onUpdate: ({ editor }) => onChange(editor.getHTML()),
     editorProps: {
-      attributes: { class: 'tiptap-editor' },
+      attributes: { 'aria-label': 'Your piece' },
     },
   })
 
@@ -84,12 +73,14 @@ export default function Editor({
 
     const safeName = file.name.replace(/[^a-zA-Z0-9.\-_]/g, '_')
     const fileName = `${groupId}/${user.id}/${Date.now()}-${safeName}`
+    setUploading('image')
     const { error } = await supabase.storage
       .from('submission-images')
       .upload(fileName, file, { contentType: file.type })
+    setUploading('')
 
     if (error) {
-      setUploadError(`Image upload failed: ${error.message}`)
+      setUploadError(`That picture didn’t upload: ${error.message}`)
     } else {
       const url = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/submission-images/${fileName}`
       editor.chain().focus().setImage({ src: url }).run()
@@ -107,12 +98,14 @@ export default function Editor({
 
     const safeName = file.name.replace(/[^a-zA-Z0-9.\-_]/g, '_')
     const fileName = `${groupId}/${user.id}/${Date.now()}-${safeName}`
+    setUploading('sound')
     const { error } = await supabase.storage
       .from('submission-audio')
       .upload(fileName, file, { contentType: file.type })
+    setUploading('')
 
     if (error) {
-      setUploadError(`Audio upload failed: ${error.message}`)
+      setUploadError(`That sound didn’t upload: ${error.message}`)
     } else {
       const url = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/submission-audio/${fileName}`
       editor.chain().focus().insertContent({ type: 'audio', attrs: { src: url } }).run()
@@ -120,63 +113,34 @@ export default function Editor({
     e.target.value = ''
   }
 
+  const tool = (label: React.ReactNode, title: string, mark: string, run: () => void) => (
+    <button type="button" title={title} aria-label={title} aria-pressed={editor.isActive(mark)}
+      className={editor.isActive(mark) ? 'on' : ''} onClick={run}>{label}</button>
+  )
+
+  // Lists ("- " then space), strikethrough and older alignment or colour still
+  // work and still show; only their toolbar buttons have gone.
   return (
     <div>
-      {uploadError && (
-        <div style={{ border: '2px solid #CC0000', padding: '6px 10px', marginBottom: 8, fontSize: 12, color: '#CC0000' }}>
-          {uploadError}
-        </div>
-      )}
-      <div className="tiptap-toolbar">
-        <ToolbarButton onClick={() => editor.chain().focus().toggleBold().run()}
-          isActive={editor.isActive('bold')} title="Bold">B</ToolbarButton>
-        <ToolbarButton onClick={() => editor.chain().focus().toggleItalic().run()}
-          isActive={editor.isActive('italic')} title="Italic"><em>I</em></ToolbarButton>
-        <ToolbarButton onClick={() => editor.chain().focus().toggleUnderline().run()}
-          isActive={editor.isActive('underline')} title="Underline"><u>U</u></ToolbarButton>
-        <ToolbarButton onClick={() => editor.chain().focus().toggleStrike().run()}
-          isActive={editor.isActive('strike')} title="Strikethrough (Ctrl+Shift+S)"><s>S</s></ToolbarButton>
-        <ToolbarButton onClick={() => editor.chain().focus().toggleBulletList().run()}
-          isActive={editor.isActive('bulletList')} title="Bullet list">≡</ToolbarButton>
-
-        <span style={{ borderLeft: '1px solid #ccc', margin: '0 4px' }} />
-
-        <ToolbarButton
-          onClick={() => editor.chain().focus().unsetColor().run()}
-          isActive={!editor.isActive('textStyle', { color: '#CC0000' })}
-          title="Black text"
-        ><span style={{ color: '#000' }}>A</span></ToolbarButton>
-        <ToolbarButton
-          onClick={() => editor.chain().focus().setColor('#CC0000').run()}
-          isActive={editor.isActive('textStyle', { color: '#CC0000' })}
-          title="Red text"
-        ><span style={{ color: '#CC0000' }}>A</span></ToolbarButton>
-
-        <span style={{ borderLeft: '1px solid #ccc', margin: '0 4px' }} />
-
-        <ToolbarButton onClick={() => editor.chain().focus().setTextAlign('left').run()}
-          isActive={editor.isActive({ textAlign: 'left' })} title="Align left">←</ToolbarButton>
-        <ToolbarButton onClick={() => editor.chain().focus().setTextAlign('center').run()}
-          isActive={editor.isActive({ textAlign: 'center' })} title="Align centre">↔</ToolbarButton>
-        <ToolbarButton onClick={() => editor.chain().focus().setTextAlign('right').run()}
-          isActive={editor.isActive({ textAlign: 'right' })} title="Align right">→</ToolbarButton>
-
-        <span style={{ borderLeft: '1px solid #ccc', margin: '0 4px' }} />
-
-        <ToolbarButton onClick={() => fileInputRef.current?.click()} title="Insert image">
-          IMG
-        </ToolbarButton>
+      {/* Keep the cursor in the text when a button is pressed */}
+      <div className="tools" role="toolbar" aria-label="Formatting" onMouseDown={e => e.preventDefault()}>
+        {tool(<b>B</b>, 'Bold', 'bold', () => editor.chain().focus().toggleBold().run())}
+        {tool(<i>I</i>, 'Italic', 'italic', () => editor.chain().focus().toggleItalic().run())}
+        {tool(<u>U</u>, 'Underline', 'underline', () => editor.chain().focus().toggleUnderline().run())}
+        <span className="gap" />
+        <button type="button" disabled={!!uploading} onClick={() => fileInputRef.current?.click()}>
+          {uploading === 'image' ? 'ADDING...' : '+ IMAGE'}
+        </button>
+        <button type="button" disabled={!!uploading} onClick={() => audioInputRef.current?.click()}>
+          {uploading === 'sound' ? 'ADDING...' : '+ SOUND'}
+        </button>
         <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/gif,image/webp"
           onChange={handleImageUpload} style={{ display: 'none' }} />
-
-        <ToolbarButton onClick={() => audioInputRef.current?.click()} title="Insert audio">
-          AUD
-        </ToolbarButton>
         <input ref={audioInputRef} type="file" accept="audio/mpeg,audio/wav,audio/ogg,audio/mp4,audio/aac"
           onChange={handleAudioUpload} style={{ display: 'none' }} />
       </div>
-
-      <EditorContent editor={editor} />
+      {uploadError && <p className="err" role="alert">{uploadError}</p>}
+      <div className={editor.isEmpty ? 'edit empty' : 'edit'}><EditorContent editor={editor} /></div>
     </div>
   )
 }

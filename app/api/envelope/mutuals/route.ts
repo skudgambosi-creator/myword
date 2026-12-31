@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { createClient, createServiceClient } from '@/lib/supabase/server'
 
 export async function GET(req: NextRequest) {
   const supabase = createClient()
@@ -9,7 +9,8 @@ export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url)
   const group_id = searchParams.get('group_id')
 
-  let query = supabase
+  // No row policies on this table; the filter below limits it to the caller's own
+  let query = createServiceClient()
     .from('envelope_mutuals')
     .select('*, user_a:users!envelope_mutuals_user_a_id_fkey(member_number), user_b:users!envelope_mutuals_user_b_id_fkey(member_number)')
     .or(`user_a_id.eq.${user.id},user_b_id.eq.${user.id}`)
